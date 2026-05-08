@@ -1,53 +1,73 @@
-import React, { useState } from "react";
-import { RevenueSummary } from "./RevenueSummary";
+import React, { useEffect, useMemo, useState } from 'react';
+import { RevenueSummary } from './RevenueSummary';
+import { useAuth } from '../contexts/AuthContext';
 
-const PROPERTIES = [
+const PROPERTIES_BY_EMAIL: Record<string, Array<{ id: string; name: string }>> = {
+  'sunset@propertyflow.com': [
+    { id: 'prop-001', name: 'Beach House Alpha' },
+    { id: 'prop-002', name: 'City Apartment Downtown' },
+    { id: 'prop-003', name: 'Country Villa Estate' },
+  ],
+  'ocean@propertyflow.com': [
+    { id: 'prop-004', name: 'Lakeside Cottage' },
+    { id: 'prop-005', name: 'Urban Loft Modern' },
+  ],
+};
+
+const DEFAULT_PROPERTIES = [
   { id: 'prop-001', name: 'Beach House Alpha' },
-  { id: 'prop-002', name: 'City Apartment Downtown' },
-  { id: 'prop-003', name: 'Country Villa Estate' },
-  { id: 'prop-004', name: 'Lakeside Cottage' },
-  { id: 'prop-005', name: 'Urban Loft Modern' }
 ];
 
-const Dashboard: React.FC = () => {
-  const [selectedProperty, setSelectedProperty] = useState('prop-001');
+export const Dashboard: React.FC = () => {
+  const { user } = useAuth();
+
+  const properties = useMemo(() => {
+    const email = user?.email?.toLowerCase();
+    return email && PROPERTIES_BY_EMAIL[email] ? PROPERTIES_BY_EMAIL[email] : DEFAULT_PROPERTIES;
+  }, [user?.email]);
+
+  const [selectedProperty, setSelectedProperty] = useState(properties[0].id);
+
+  useEffect(() => {
+    if (!properties.some((property) => property.id === selectedProperty)) {
+      setSelectedProperty(properties[0].id);
+    }
+  }, [properties, selectedProperty]);
 
   return (
-    <div className="p-4 lg:p-6 min-h-full">
+    <div className="p-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-2xl font-bold mb-6 text-gray-900">Property Management Dashboard</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-8">
+          Property Management Dashboard
+        </h1>
 
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 lg:p-6">
-          <div className="mb-6">
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-              <div>
-                <h2 className="text-lg lg:text-xl font-medium text-gray-900 mb-2">Revenue Overview</h2>
-                <p className="text-sm lg:text-base text-gray-600">
-                  Monthly performance insights for your properties
-                </p>
-              </div>
-              
-              {/* Property Selector */}
-              <div className="flex flex-col sm:items-end">
-                <label className="text-xs font-medium text-gray-700 mb-1">Select Property</label>
-                <select
-                  value={selectedProperty}
-                  onChange={(e) => setSelectedProperty(e.target.value)}
-                  className="block w-full sm:w-auto min-w-[200px] px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-sm"
-                >
-                  {PROPERTIES.map((property) => (
-                    <option key={property.id} value={property.id}>
-                      {property.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="flex items-start justify-between mb-6">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900">Revenue Overview</h2>
+              <p className="text-gray-600 mt-1">Monthly performance insights for your properties</p>
+            </div>
+
+            <div>
+              <label htmlFor="property-select" className="block text-sm font-medium text-gray-700 mb-2">
+                Select Property
+              </label>
+              <select
+                id="property-select"
+                value={selectedProperty}
+                onChange={(event) => setSelectedProperty(event.target.value)}
+                className="block w-64 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              >
+                {properties.map((property) => (
+                  <option key={property.id} value={property.id}>
+                    {property.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          <div className="space-y-6">
-            <RevenueSummary propertyId={selectedProperty} />
-          </div>
+          <RevenueSummary propertyId={selectedProperty} />
         </div>
       </div>
     </div>
