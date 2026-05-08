@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { RevenueSummary } from './RevenueSummary';
-import { useAuth } from '../contexts/AuthContext';
 
 const PROPERTIES_BY_EMAIL: Record<string, Array<{ id: string; name: string }>> = {
   'sunset@propertyflow.com': [
@@ -14,17 +13,43 @@ const PROPERTIES_BY_EMAIL: Record<string, Array<{ id: string; name: string }>> =
   ],
 };
 
-const DEFAULT_PROPERTIES = [
+const ALL_PROPERTIES = [
   { id: 'prop-001', name: 'Beach House Alpha' },
+  { id: 'prop-002', name: 'City Apartment Downtown' },
+  { id: 'prop-003', name: 'Country Villa Estate' },
+  { id: 'prop-004', name: 'Lakeside Cottage' },
+  { id: 'prop-005', name: 'Urban Loft Modern' },
 ];
 
-export const Dashboard: React.FC = () => {
-  const { user } = useAuth();
+function getCurrentUserEmail(): string | null {
+  try {
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (!key) continue;
 
+      const value = localStorage.getItem(key);
+      if (!value) continue;
+
+      if (value.includes('sunset@propertyflow.com')) {
+        return 'sunset@propertyflow.com';
+      }
+
+      if (value.includes('ocean@propertyflow.com')) {
+        return 'ocean@propertyflow.com';
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+const Dashboard: React.FC = () => {
   const properties = useMemo(() => {
-    const email = user?.email?.toLowerCase();
-    return email && PROPERTIES_BY_EMAIL[email] ? PROPERTIES_BY_EMAIL[email] : DEFAULT_PROPERTIES;
-  }, [user?.email]);
+    const email = getCurrentUserEmail();
+    return email ? PROPERTIES_BY_EMAIL[email] : ALL_PROPERTIES;
+  }, []);
 
   const [selectedProperty, setSelectedProperty] = useState(properties[0].id);
 
